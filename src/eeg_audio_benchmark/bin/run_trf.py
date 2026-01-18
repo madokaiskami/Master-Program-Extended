@@ -26,6 +26,11 @@ logger = logging.getLogger(__name__)
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run TRF envelope analysis on HF data")
+    parser.add_argument(
+        "--allow-regression",
+        action="store_true",
+        help="Acknowledge running the legacy regression/TRF pipeline.",
+    )
     parser.add_argument("--config", required=True, help="Path to TRF YAML config")
     parser.add_argument("--preproc-config", type=Path, help="Optional preprocessing config")
     parser.add_argument(
@@ -129,6 +134,10 @@ def _collect_offsets(
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
     args = parse_args()
+    if not args.allow_regression:
+        raise SystemExit(
+            "TRF regression training is now a legacy path. Re-run with --allow-regression to proceed."
+        )
     config_dict = load_config(args.config)
     dataset_root = _resolve_dataset_root(config_dict)
 

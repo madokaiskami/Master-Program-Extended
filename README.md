@@ -40,7 +40,7 @@ All steps accept dataclass configs and can be chained via `python -m eeg_audio_b
 * **Data loading** – `trf/data.py` loads aligned pairs into `Segment` objects and provides helpers like `filter_and_summarize`.
 * **Models/configs** – `trf/models.py` defines `TRFConfig` and `TRFEncoder` plus feature lag utilities.
 * **ROI and offsets** – `trf/roi.py` for channel subsets; `trf/offset.py` for offset searches.
-* **Running TRF** – The CLI `python -m eeg_audio_benchmark.bin.run_trf --config <yaml>` trains subject-level TRF encoders and writes CSVs to `results/trf/trf_results_*.csv` containing columns such as `subject_id`, `mean_r2`, `median_pred_r`, `r2_per_channel`, `offset_frames`, `roi_channels`, and null-baseline metrics.
+* **Running TRF** – The CLI `python -m eeg_audio_benchmark.bin.run_trf --allow-regression --config <yaml>` trains subject-level TRF encoders and writes CSVs to `results/trf/trf_results_*.csv` containing columns such as `subject_id`, `mean_r2`, `median_pred_r`, `r2_per_channel`, `offset_frames`, `roi_channels`, and null-baseline metrics.
 
 ## Analysis utilities (weeks 3–7)
 
@@ -87,8 +87,25 @@ The CLI saves PSD examples, band-power heatmaps, TRF metric distributions, paire
 
 1. Install in editable mode: `pip install -e .` (requires numpy, pandas, scipy, matplotlib, seaborn, librosa, sklearn, torch, etc.)
 2. Download/prepare data via the preprocessing steps or the combined sync CLI.
-3. Train TRF baselines with `python -m eeg_audio_benchmark.bin.run_trf --config <configs/trf_example.yaml>`.
-4. Generate figures with the analysis CLI or import functions from `eeg_audio_benchmark.analysis` in notebooks.
+3. Train emotion classification baselines with `PYTHONPATH=src python scripts/train_emotion_baseline.py --events <events.csv> --eeg-root <eeg_root> --out results/emotion_baseline`.
+4. (Legacy) Train TRF baselines with `python -m eeg_audio_benchmark.bin.run_trf --allow-regression --config <configs/trf_example.yaml>`.
+5. Generate figures with the analysis CLI or import functions from `eeg_audio_benchmark.analysis` in notebooks.
+
+## Emotion classification baseline
+
+The P0 baseline uses log bandpower features per epoch (delta/theta/alpha/beta/gamma) and evaluates Logistic Regression + Linear SVM with GroupKFold splits by subject ID.
+
+```bash
+PYTHONPATH=src python scripts/train_emotion_baseline.py \
+  --events data/raw/events/events.csv \
+  --eeg-root data/raw/eeg \
+  --out results/emotion_baseline
+```
+
+Inputs:
+
+* Events CSV columns: `subject_id`, `run_id`, `onset_sec`, `offset_sec`, `stim_id`, `audio_file`.
+* EEG root: directory containing per-run `.npz` files with `times` and `data` arrays. The script will attempt common filename conventions such as `{subject_id}_{run_id}.npz` and `{subject_id}/{run_id}.npz`.
 
 ## Contributing
 
