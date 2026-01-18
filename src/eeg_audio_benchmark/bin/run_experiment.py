@@ -11,6 +11,11 @@ from ..hf_data import prepare_data_for_training
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run EEG-audio experiment")
+    parser.add_argument(
+        "--allow-regression",
+        action="store_true",
+        help="Acknowledge running the legacy regression pipeline.",
+    )
     parser.add_argument("--config", required=True, help="Path to YAML config")
     parser.add_argument(
         "--preproc-config",
@@ -39,6 +44,10 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    if not args.allow_regression:
+        raise SystemExit(
+            "Regression experiments are now a legacy path. Re-run with --allow-regression to proceed."
+        )
     data_root = None
     if not args.skip_hf_sync:
         data_root = prepare_data_for_training(
