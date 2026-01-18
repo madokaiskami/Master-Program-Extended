@@ -25,6 +25,7 @@ class EpochRecord:
     eeg: np.ndarray
     fs_hz: float
     label: StimulusLabel
+    audio_path: Path
 
 
 def _load_eeg_npz(path: Path) -> Tuple[np.ndarray, np.ndarray]:
@@ -116,6 +117,9 @@ def build_epoch_dataset(
         subject_id = str(row["subject_id"])
         run_id = str(row["run_id"])
         stim_id = str(row["stim_id"])
+        audio_file = Path(str(row["audio_file"]))
+        if not audio_file.is_absolute():
+            audio_file = events_path.parent / audio_file
         bounds = _event_bounds(row, epoch_duration_sec)
         if bounds is None:
             skipped_rows.append(
@@ -167,6 +171,7 @@ def build_epoch_dataset(
                 eeg=epoch,
                 fs_hz=fs_hz,
                 label=label,
+                audio_path=audio_file,
             )
         )
 
