@@ -22,6 +22,25 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--out", type=Path, required=True, help="Output directory for metrics")
     parser.add_argument("--n-splits", type=int, default=5, help="Number of GroupKFold splits")
     parser.add_argument("--seed", type=int, default=7, help="Random seed")
+    parser.add_argument(
+        "--label-scheme",
+        choices=("fine", "four", "va"),
+        default="fine",
+        help="Label mapping scheme",
+    )
+    parser.add_argument(
+        "--use-prosody",
+        type=int,
+        choices=(0, 1),
+        default=0,
+        help="Whether to include audio prosody features (0/1)",
+    )
+    parser.add_argument(
+        "--va-mapping",
+        type=Path,
+        default=None,
+        help="Optional CSV mapping for valence/arousal labels",
+    )
     parser.add_argument("--log-level", default="INFO", help="Logging level")
     return parser.parse_args()
 
@@ -39,12 +58,26 @@ def main() -> None:
 
     run_label_parsing_checks()
 
+    va_mapping = None
+    if args.label_scheme == "va":
+        if args.va_mapping is None:
+            raise ValueError("--va-mapping is required when --label-scheme=va")
+        import pandas as pd
+
+        mapping_df = pd.read_csv(args.va_mapping)
+        if not {"emotion", "label"} <= set(mapping_df.columns):
+            raise ValueError("--va-mapping CSV must include 'emotion' and 'label' columns")
+        va_mapping = dict(zip(mapping_df["emotion"].astype(str), mapping_df["label"].astype(str)))
+
     run_emotion_baseline(
         events_path=args.events,
         eeg_root=args.eeg_root,
         output_dir=args.out,
         n_splits=args.n_splits,
         seed=args.seed,
+        label_scheme=args.label_scheme,
+        use_prosody=bool(args.use_prosody),
+        va_mapping=va_mapping,
     )
 
 
