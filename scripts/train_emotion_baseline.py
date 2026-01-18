@@ -23,6 +23,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--n-splits", type=int, default=5, help="Number of GroupKFold splits")
     parser.add_argument("--seed", type=int, default=7, help="Random seed")
     parser.add_argument(
+        "--model",
+        choices=("logreg", "svm", "eegnet", "deepconv"),
+        default="logreg",
+        help="Classifier backend to train",
+    )
+    parser.add_argument(
+        "--split-strategy",
+        choices=("groupkfold", "loso"),
+        default="groupkfold",
+        help="Split strategy for evaluation",
+    )
+    parser.add_argument(
         "--label-scheme",
         choices=("fine", "four", "va"),
         default="fine",
@@ -40,6 +52,46 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
         help="Optional CSV mapping for valence/arousal labels",
+    )
+    parser.add_argument("--max-epochs", type=int, default=50, help="Maximum epochs for deep models")
+    parser.add_argument("--batch-size", type=int, default=32, help="Batch size for deep models")
+    parser.add_argument("--lr", type=float, default=1e-3, help="Learning rate for deep models")
+    parser.add_argument(
+        "--weight-decay",
+        type=float,
+        default=1e-4,
+        help="Weight decay for deep models",
+    )
+    parser.add_argument(
+        "--patience",
+        type=int,
+        default=10,
+        help="Early stopping patience (epochs) for deep models",
+    )
+    parser.add_argument(
+        "--val-fraction",
+        type=float,
+        default=0.2,
+        help="Validation split fraction from training data",
+    )
+    parser.add_argument(
+        "--use-dann",
+        type=int,
+        choices=(0, 1),
+        default=0,
+        help="Enable domain adversarial head (0/1)",
+    )
+    parser.add_argument(
+        "--dann-lambda",
+        type=float,
+        default=0.1,
+        help="Domain adversarial loss weight",
+    )
+    parser.add_argument(
+        "--dann-hidden",
+        type=int,
+        default=128,
+        help="Hidden dimension for domain adversarial head",
     )
     parser.add_argument("--log-level", default="INFO", help="Logging level")
     return parser.parse_args()
@@ -78,6 +130,17 @@ def main() -> None:
         label_scheme=args.label_scheme,
         use_prosody=bool(args.use_prosody),
         va_mapping=va_mapping,
+        model=args.model,
+        split_strategy=args.split_strategy,
+        max_epochs=args.max_epochs,
+        batch_size=args.batch_size,
+        lr=args.lr,
+        weight_decay=args.weight_decay,
+        patience=args.patience,
+        val_fraction=args.val_fraction,
+        use_dann=bool(args.use_dann),
+        dann_lambda=args.dann_lambda,
+        dann_hidden=args.dann_hidden,
     )
 
 
