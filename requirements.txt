@@ -1,0 +1,29 @@
+# Python: >=3.10
+# This file targets full-repo runtime (TRF + emotion baseline + optional deep branches).
+
+# Core scientific stack
+numpy>=1.26,<3.0
+pandas>=2.2,<3.0
+scipy>=1.11,<2.0
+PyYAML>=6.0,<7.0
+scikit-learn>=1.4,<2.0
+pyriemann>=0.7,<1.0
+matplotlib>=3.8,<4.0
+seaborn>=0.13,<0.14
+tqdm>=4.66,<5.0
+
+# Audio / feature extraction
+librosa>=0.10.2,<0.12
+soundfile>=0.12,<0.14
+
+# Data sync
+huggingface_hub>=0.24,<1.0
+
+# Deep learning (required for eegnet/deepconv + latefusion/gating/crossattn)
+torch>=2.3,<2.7
+
+# Optional: use braindecode backends when available
+braindecode>=0.8,<1.0
+
+# Optional: transformer audio features pipeline
+transformers>=4.44,<5.0

@@ -4,22 +4,17 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import Any, Dict
+from typing import TYPE_CHECKING, Any, Dict
 
 from eeg_audio_benchmark.config import load_config
 from eeg_audio_benchmark.hf_data import LOCAL_DATA_ROOT
-from eeg_audio_benchmark.preprocessing import (
-    AlignmentConfig,
-    ArtifactReportConfig,
-    AudioFeatureConfig,
-    EEGEpochConfig,
-    TransformerFeatureConfig,
-    align_eeg_audio_pairs,
-    compute_artifact_report,
-    extract_audio_features,
-    extract_transformer_features,
-    slice_eeg_to_epochs,
-)
+
+if TYPE_CHECKING:
+    from eeg_audio_benchmark.preprocessing.alignment import AlignmentConfig
+    from eeg_audio_benchmark.preprocessing.artifacts import ArtifactReportConfig
+    from eeg_audio_benchmark.preprocessing.audio_features import AudioFeatureConfig
+    from eeg_audio_benchmark.preprocessing.eeg_epochs import EEGEpochConfig
+    from eeg_audio_benchmark.preprocessing.transformer_features import TransformerFeatureConfig
 
 
 def _resolve_dataset_root(config_dict: Dict[str, Any]) -> Path:
@@ -31,6 +26,8 @@ def _build_eeg_config(config_dict: Dict[str, Any], dataset_root: Path) -> EEGEpo
     section = config_dict.get("eeg_epochs", {})
     if not section.get("enabled", True):
         return None
+    from eeg_audio_benchmark.preprocessing.eeg_epochs import EEGEpochConfig
+
     inputs = section.get("input", {})
     outputs = section.get("output", {})
     params = section.get("params", {})
@@ -47,6 +44,8 @@ def _build_artifact_config(config_dict: Dict[str, Any], dataset_root: Path) -> A
     section = config_dict.get("artifacts", {})
     if not section.get("enabled", True):
         return None
+    from eeg_audio_benchmark.preprocessing.artifacts import ArtifactReportConfig
+
     inputs = section.get("input", {})
     outputs = section.get("output", {})
     params = section.get("params", {})
@@ -64,6 +63,8 @@ def _build_audio_feature_config(config_dict: Dict[str, Any], dataset_root: Path)
     section = config_dict.get("audio_features", {})
     if not section.get("enabled", True):
         return None
+    from eeg_audio_benchmark.preprocessing.audio_features import AudioFeatureConfig
+
     inputs = section.get("input", {})
     outputs = section.get("output", {})
     params = section.get("params", {})
@@ -85,6 +86,8 @@ def _build_transformer_feature_config(
     section = config_dict.get("transformer_features", {})
     if not section.get("enabled", True):
         return None
+    from eeg_audio_benchmark.preprocessing.transformer_features import TransformerFeatureConfig
+
     inputs = section.get("input", {})
     outputs = section.get("output", {})
     params = section.get("params", {})
@@ -105,6 +108,8 @@ def _build_alignment_config(config_dict: Dict[str, Any], dataset_root: Path) -> 
     section = config_dict.get("alignment", {})
     if not section.get("enabled", True):
         return None
+    from eeg_audio_benchmark.preprocessing.alignment import AlignmentConfig
+
     inputs = section.get("input", {})
     outputs = section.get("output", {})
     params = section.get("params", {})
@@ -132,22 +137,34 @@ def main() -> None:
 
     eeg_config = _build_eeg_config(config_dict, dataset_root)
     if eeg_config:
+        from eeg_audio_benchmark.preprocessing.eeg_epochs import slice_eeg_to_epochs
+
         slice_eeg_to_epochs(eeg_config)
 
     artifact_config = _build_artifact_config(config_dict, dataset_root)
     if artifact_config:
+        from eeg_audio_benchmark.preprocessing.artifacts import compute_artifact_report
+
         compute_artifact_report(artifact_config)
 
     audio_config = _build_audio_feature_config(config_dict, dataset_root)
     if audio_config:
+        from eeg_audio_benchmark.preprocessing.audio_features import extract_audio_features
+
         extract_audio_features(audio_config)
 
     transformer_config = _build_transformer_feature_config(config_dict, dataset_root)
     if transformer_config:
+        from eeg_audio_benchmark.preprocessing.transformer_features import (
+            extract_transformer_features,
+        )
+
         extract_transformer_features(transformer_config)
 
     alignment_config = _build_alignment_config(config_dict, dataset_root)
     if alignment_config:
+        from eeg_audio_benchmark.preprocessing.alignment import align_eeg_audio_pairs
+
         align_eeg_audio_pairs(alignment_config)
 
 
