@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eeg-audio-benchmark"
+version = "0.1.0"
+description = "EEG/audio preprocessing, TRF regression, and emotion classification toolkit."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "pyyaml",
+    "scikit-learn",
+    "pyriemann",
+    "matplotlib",
+    "librosa",
+    "soundfile",
+    "huggingface_hub",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+transformers = [
+    "torch",
+    "transformers",
+]
+emotion_deep = [
+    "torch",
+    "braindecode",
+]
+emotion_riemann = [
+    "pyriemann",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

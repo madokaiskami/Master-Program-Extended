@@ -45,6 +45,72 @@ FOUR_CLASS_MAPPING: Dict[str, str] = {
     "Confidence": "positive",
 }
 
+QUADRANT_LABELS = {"HVHA", "HVLA", "LVHA", "LVLA"}
+
+QUADRANT_MAPPING: Dict[str, str] = {
+    "Admiration": "HVHA",
+    "Confidence": "HVLA",
+    "Confusion": "LVLA",
+    "Doubt": "LVLA",
+    "Fear": "LVHA",
+    "Fury": "LVHA",
+    "Grief": "LVLA",
+    "Hate": "LVHA",
+    "Hope": "HVHA",
+    "Interest": "HVLA",
+    "Joy": "HVHA",
+    "Love": "HVHA",
+    "Neglect": "LVLA",
+    "Sadness": "LVLA",
+    "Serenity": "HVLA",
+    "Surprise": "HVHA",
+}
+
+
+def _map_with_mapping(
+    emotion: str,
+    mapping: Dict[str, str],
+    *,
+    scheme: str,
+) -> str:
+    if emotion not in mapping:
+        raise ValueError(
+            f"Missing mapping for emotion '{emotion}' under scheme '{scheme}'. "
+            "Provide --va-mapping or extend the mapping table."
+        )
+    return mapping[emotion]
+
+
+def run_quadrant_mapping_checks() -> None:
+    expected_emotions = {
+        "Admiration",
+        "Confidence",
+        "Confusion",
+        "Doubt",
+        "Fear",
+        "Fury",
+        "Grief",
+        "Hate",
+        "Hope",
+        "Interest",
+        "Joy",
+        "Love",
+        "Neglect",
+        "Sadness",
+        "Serenity",
+        "Surprise",
+    }
+    missing = sorted(expected_emotions - set(QUADRANT_MAPPING))
+    if missing:
+        raise AssertionError(f"Quadrant mapping missing emotions: {missing}")
+
+    for emotion in sorted(expected_emotions):
+        label = _map_with_mapping(emotion, QUADRANT_MAPPING, scheme="quadrant")
+        if label not in QUADRANT_LABELS:
+            raise AssertionError(
+                f"Quadrant mapping produced invalid label for {emotion}: {label}"
+            )
+
 
 def map_emotion_label(
     label: StimulusLabel,
@@ -57,10 +123,9 @@ def map_emotion_label(
         return label.emotion
     if scheme == "four":
         return FOUR_CLASS_MAPPING.get(label.emotion, label.emotion)
+    if scheme == "quadrant":
+        return _map_with_mapping(label.emotion, QUADRANT_MAPPING, scheme="quadrant")
     if scheme == "va":
-        if va_mapping is None:
-            raise ValueError("Valence/arousal mapping table must be provided for scheme 'va'.")
-        if label.emotion not in va_mapping:
-            raise ValueError(f"Missing valence/arousal mapping for emotion '{label.emotion}'.")
-        return va_mapping[label.emotion]
+        mapping = va_mapping if va_mapping is not None else QUADRANT_MAPPING
+        return _map_with_mapping(label.emotion, mapping, scheme="va")
     raise ValueError(f"Unknown label scheme: {scheme}")

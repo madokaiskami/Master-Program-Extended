@@ -81,6 +81,102 @@ class EEGNet(nn.Module):
         return self.classifier(feats)
 
 
+class CnnGruNet(nn.Module):
+    def __init__(
+        self,
+        n_channels: int,
+        n_samples: int,
+        n_classes: int,
+        hidden_dim: int = 64,
+        dropout: float = 0.25,
+    ) -> None:
+        super().__init__()
+        self.n_channels = int(n_channels)
+        self.n_samples = int(n_samples)
+        self.hidden_dim = int(hidden_dim)
+
+        self.stem = nn.Sequential(
+            nn.Conv1d(self.n_channels, self.hidden_dim, kernel_size=7, padding=3, bias=False),
+            nn.BatchNorm1d(self.hidden_dim),
+            nn.ReLU(),
+            nn.Conv1d(self.hidden_dim, self.hidden_dim, kernel_size=5, padding=2, bias=False),
+            nn.BatchNorm1d(self.hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(float(dropout)),
+        )
+        self.temporal = nn.GRU(
+            input_size=self.hidden_dim,
+            hidden_size=self.hidden_dim,
+            num_layers=1,
+            batch_first=True,
+        )
+        self.classifier = nn.Linear(self.hidden_dim, int(n_classes))
+
+    def extract_features(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.stem(x)
+        h = h.transpose(1, 2)
+        out, _ = self.temporal(h)
+        return out[:, -1, :]
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.classifier(self.extract_features(x))
+
+
+class _TemporalBlock(nn.Module):
+    def __init__(self, channels: int, dilation: int, dropout: float) -> None:
+        super().__init__()
+        padding = dilation
+        self.net = nn.Sequential(
+            nn.Conv1d(channels, channels, kernel_size=3, padding=padding, dilation=dilation, bias=False),
+            nn.BatchNorm1d(channels),
+            nn.ReLU(),
+            nn.Dropout(float(dropout)),
+            nn.Conv1d(channels, channels, kernel_size=3, padding=padding, dilation=dilation, bias=False),
+            nn.BatchNorm1d(channels),
+            nn.Dropout(float(dropout)),
+        )
+        self.activation = nn.ReLU()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.activation(x + self.net(x))
+
+
+class CnnTcnNet(nn.Module):
+    def __init__(
+        self,
+        n_channels: int,
+        n_samples: int,
+        n_classes: int,
+        hidden_dim: int = 64,
+        dropout: float = 0.25,
+    ) -> None:
+        super().__init__()
+        self.n_channels = int(n_channels)
+        self.n_samples = int(n_samples)
+        self.hidden_dim = int(hidden_dim)
+
+        self.stem = nn.Sequential(
+            nn.Conv1d(self.n_channels, self.hidden_dim, kernel_size=7, padding=3, bias=False),
+            nn.BatchNorm1d(self.hidden_dim),
+            nn.ReLU(),
+        )
+        self.tcn = nn.Sequential(
+            _TemporalBlock(self.hidden_dim, dilation=1, dropout=float(dropout)),
+            _TemporalBlock(self.hidden_dim, dilation=2, dropout=float(dropout)),
+        )
+        self.dropout = nn.Dropout(float(dropout))
+        self.classifier = nn.Linear(self.hidden_dim, int(n_classes))
+
+    def extract_features(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.stem(x)
+        h = self.tcn(h)
+        h = self.dropout(h)
+        return h.mean(dim=-1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.classifier(self.extract_features(x))
+
+
 class DeepConvNet(nn.Module):
     def __init__(
         self,
@@ -255,5 +351,7 @@ __all__ = [
     "build_deep_model",
     "DomainAdversarialWrapper",
     "EEGNet",
+    "CnnGruNet",
+    "CnnTcnNet",
     "DeepConvNet",
 ]

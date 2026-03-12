@@ -1,23 +1,68 @@
-# ==== 数据集缓存一律忽略 ====
-data/
+# ----------------------------
+# Python cache / virtual envs
+# ----------------------------
+__pycache__/
+*.py[cod]
+*.so
+.python-version
+.venv/
+venv/
+ENV/
+env/
+
+# ----------------------------
+# Build / packaging artifacts
+# ----------------------------
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# ----------------------------
+# Tooling cache
+# ----------------------------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.nox/
+.tox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# ----------------------------
+# Notebook / editor / OS junk
+# ----------------------------
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# ----------------------------
+# Local datasets and experiment outputs
+# ----------------------------
+data/**
 !data/.gitkeep
 !data/README.md
-# Python bytecode / cache
-__pycache__/
+annotations/
+cache/
+out/
+outputs/
+results/
+runs/
+checkpoints/
+logs/
+core
+core.*
+*.core
 
-
-# 如果你只想忽略 HF 缓存而保留其它 data，可以用更窄的：
-# data/hf_eeg_audio/
-
-# 常见大文件（防止未来误加）
+# ----------------------------
+# Model checkpoints / large arrays
+# ----------------------------
 *.npz
 *.npy
 *.pt
 *.pth
 *.h5
 *.ckpt
-*.wav
-*.flac
-*.pyc
-*.pyo
-*.pyd
